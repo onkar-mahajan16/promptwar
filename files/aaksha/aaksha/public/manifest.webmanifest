@@ -1,0 +1,3 @@
+{ "name": "AAKSHA – Photography Coach", "short_name": "AAKSHA", "start_url": "/", "display": "standalone",
+  "background_color": "#17121f", "theme_color": "#17121f",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }] }

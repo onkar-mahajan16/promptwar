@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AAKSHA – Photography Coach</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="AAKSHA is an AI photography coach: it reads the light and draws pose and light guides on your camera.">
+<meta name="theme-color" content="#17121f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#go">Skip to start</a>
+<noscript><p style="padding:20px">AAKSHA needs JavaScript to run the camera.</p></noscript>
+<!-- ===== 1. LANDING PAGE ===== -->
+<main id="home">
+<div class="w">
+  <nav><span class="logo">AAKSHA</span><button id="go-nav" class="pri">Open camera</button></nav>
+  <section class="hero">
+    <div>
+      <h1>Your pocket <em>photography coach</em></h1>
+      <p class="lead">Point your camera and AAKSHA reads the light, then draws the pose and the light direction right on your screen. No lessons, just better photos.</p>
+      <button id="go" class="pri" style="font-size:18px;padding:12px 26px">Start shooting</button>
+      <p style="color:var(--mute);font-size:14px;margin-top:12px">Works in your browser. Install it to your home screen like an app.</p>
+    </div>
+    <div class="ap" aria-hidden="true"><b></b><i></i></div>
+  </section>
+  <section class="grid3">
+    <div class="card"><h3>See the light</h3><p>A glowing outline shows where the light comes from, so you know which way to turn.</p></div>
+    <div class="card"><h3>Pose guides</h3><p>Pose outlines appear on screen where your subject should stand. Tap to cycle through ideas.</p></div>
+    <div class="card"><h3>Real camera controls</h3><p>Exposure, ISO, focus, white balance, zoom, aspect ratios, grids, a level and nine filters.</p></div>
+  </section>
+  <h2>How it works</h2>
+  <ol class="steps"><li><strong>Open the camera</strong><br><span style="color:var(--mute)">Allow camera access when asked.</span></li>
+    <li><strong>Tap Environment</strong><br><span style="color:var(--mute)">AAKSHA scans the scene for a moment.</span></li>
+    <li><strong>Follow the outlines</strong><br><span style="color:var(--mute)">Match the pose, face the light, press the shutter.</span></li></ol>
+  <div class="priv"><strong>Privacy first.</strong> The camera starts only when you ask. Your photos and filters stay on your device. For a scan, one small unfiltered frame is sent to Google Gemini through our server, then dropped. Nothing is stored.</div>
+  <footer><button id="go2" class="pri" style="font-size:18px;padding:12px 26px">Open camera</button></footer>
+</div>
+</main>
+
+<!-- ===== 2. CAMERA ===== -->
+<section id="cam" hidden>
+  <div class="stage" id="stage"><div class="frame" id="frame">
+    <video id="video" playsinline muted aria-label="Live camera preview"></video>
+    <div class="fx" id="tint"></div><div class="fx" id="wbl"></div><div class="fx" id="vig"></div><div class="fx" id="grain"></div><div class="fx" id="grid"></div>
+    <div id="lvl"></div><div id="count" class="count" hidden aria-hidden="true"></div>
+    <svg id="ov" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+    <div id="lbls"></div><div id="scan"></div><div class="fx" id="flash"></div>
+  </div></div>
+
+  <div class="top">
+    <button id="b-env" class="glass">Environment</button>
+    <button id="b-ratio" class="glass" aria-label="Screen ratio and grid settings" aria-controls="ratio-pop" aria-haspopup="true">3:4</button>
+    <button id="b-menu" class="glass" aria-label="Menu">☰</button>
+  </div>
+  <div class="pop glass" id="ratio-pop" hidden>
+    <h4>Screen ratio</h4><div class="chips" id="ar-chips"></div>
+    <h4>Grid</h4><div class="chips" id="gr-chips"></div>
+    <h4>Self-timer</h4><div class="chips" id="tm-chips"></div>
+    <h4>Level</h4><div class="chips"><button id="lv-btn" aria-pressed="true">Level on</button></div>
+  </div>
+  <div class="toast glass" id="toast" hidden></div>
+  <div class="sr" id="live" role="status" aria-live="polite"></div>
+  <button id="b-rec" class="glass" hidden aria-haspopup="dialog">Tips</button>
+
+  <div class="bottom">
+    <p class="hint glass" id="sl-h" hidden></p>
+    <div class="sl glass" id="sl" hidden><b id="sl-n"></b><input type="range" id="sl-r" aria-labelledby="sl-n"><span id="sl-v"></span><button id="sl-a">Auto</button></div>
+    <div class="strip" id="filters" hidden></div>
+    <div class="strip" id="pro"></div>
+    <div class="row">
+      <button id="b-thumb" aria-label="Image preview"></button>
+      <button id="b-shut" aria-label="Capture" disabled></button>
+      <div class="r"><button id="b-fx" class="glass" aria-label="Filters" aria-controls="filters">Fx</button><button id="b-pose" class="glass" aria-label="Pose suggestions">Pose</button></div>
+    </div>
+  </div>
+
+  <aside class="menu" id="menu" hidden>
+    <h3>Menu <button id="m-x" aria-label="Close menu">✕</button></h3>
+    <button class="m" id="m-voice" aria-pressed="false"><span>Voice assist</span><span id="m-voice-s">Off</span></button>
+    <button class="m" id="m-help">How to use AAKSHA</button>
+    <button class="m" id="m-rec" aria-haspopup="dialog">Gemini recommendations</button>
+    <button class="m" id="m-gal">Image preview</button>
+    <button class="m" id="m-flip">Flip camera</button>
+    <label>What are you shooting?<select id="goal"><option>portrait</option><option>social media post</option><option>travel / landscape</option><option>couple or group</option><option>product</option><option>event</option></select></label>
+    <label>Your level<select id="skill"><option>beginner</option><option>enthusiast</option><option>advanced</option></select></label>
+    <label>Style (optional)<input type="text" id="notes" maxlength="200" placeholder="candid, moody, bright…"></label>
+    <button class="m" id="m-priv">Privacy</button>
+    <button class="m" id="m-home">Close camera and go home</button>
+  </aside>
+
+  <div id="gal" hidden><header><h3>Your shots</h3><button id="g-x">Close</button></header>
+    <p style="color:var(--mute);margin:0 0 12px" id="g-empty">No photos yet. Press the shutter.</p><div id="shots"></div>
+    <p style="color:var(--mute);font-size:14px">Photos live in this tab only. Save the ones you want to keep.</p></div>
+
+  <div id="cstart"><strong style="font:700 24px var(--hd);color:var(--tx)">Camera is off</strong><span id="cmsg">Allow camera access to begin.</span><button class="pri" id="b-start">Start camera</button></div>
+</section>
+
+<dialog id="rec" aria-labelledby="rec-h"><h2 id="rec-h" style="font-family:var(--hd)">Gemini recommendations</h2>
+  <div id="rec-body"></div><button class="pri" id="rec-apply">Apply suggested settings</button>
+  <form id="ask-f"><label for="ask-q">Ask AAKSHA about this scene</label><input id="ask-q" type="text" maxlength="300" placeholder="Should I step closer or change angle?" autocomplete="off"><button class="pri" type="submit">Ask</button></form>
+  <p id="ask-a" role="status" aria-live="polite"></p><button id="rec-x">Close</button></dialog>
+
+<dialog id="help" aria-labelledby="help-h"><h2 id="help-h" style="font-family:var(--hd)">Quick start</h2>
+  <ol class="how"><li><strong>Tap Environment</strong> (top left). AAKSHA looks at the light and your surroundings for a few seconds.</li>
+    <li><strong>Follow the outlines.</strong> The yellow sun shows where the light comes from, so turn toward it. The pink figure shows where to stand and how to pose. Tap <strong>Pose</strong> for more ideas.</li>
+    <li><strong>Tap Tips</strong> for advice, or let AAKSHA set your exposure, ISO and filter with one tap.</li>
+    <li><strong>Press the big white button</strong> to take the photo. Your latest shot appears at the bottom left.</li></ol>
+  <p class="mute">Tap the screen to hide or show the outlines. The ratio button (top middle) has the grid, level and self-timer, and the menu (top right) has everything else.</p>
+  <button class="pri" id="help-x">Got it, let's shoot</button></dialog>
+
+<dialog id="dlg"><h2 style="font-family:var(--hd)">How AAKSHA handles your data</h2><ul>
+  <li><strong>Camera</strong> starts only when you press Start, and stops when you close it or switch tabs.</li>
+  <li><strong>What is sent:</strong> when you tap Environment or Pose, one small unfiltered JPEG (max 768 px, no location or metadata) plus your goal, level and style notes go to your AAKSHA server, which forwards them to Google Gemini. The key never reaches your browser.</li>
+  <li><strong>Not stored:</strong> frames are dropped after the reply. Photos you capture and filters stay on your device and are never uploaded.</li>
+  <li><strong>Saved on this device:</strong> only your goal, level and style notes.</li>
+  <li>If you use Ask or Recommendations, your question and a one-line scene summary are also sent. Nothing else is shared.</li>
+  <li>Voice assist uses your browser's speech output only. No microphone is used.</li>
+  <li>Ask people before photographing them.</li></ul><button class="pri" id="d-x">Got it</button></dialog>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
